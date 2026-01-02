@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.*
+!.env.example  # Allow example file if you have one
+
+
+# Vite cache (optimized deps and HMR cache)
+
+
+.vite/
+
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# NPM cache
+.npm
+
+
+# If you don't commit package-lock/yarn.lock/pnpm-lock (most do commit them, but some ignore)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
