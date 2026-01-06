@@ -48,7 +48,7 @@ const TelebirrOutgoingPage = () => {
   const filteredRows = useMemo(() => {
     let result = rows;
 
-    // Text search - now includes customerName
+    // Text search - includes customerName and branch
     if (search.trim()) {
       const lowerSearch = search.toLowerCase().trim();
       result = result.filter((r) =>
@@ -57,11 +57,12 @@ const TelebirrOutgoingPage = () => {
         r.senderAccountNumber?.toLowerCase().includes(lowerSearch) ||
         r.telebirrTransactionId?.toLowerCase().includes(lowerSearch) ||
         r.eventNumber?.toLowerCase().includes(lowerSearch) ||
-        (r.customerName && r.customerName.toLowerCase().includes(lowerSearch))
+        (r.customerName && r.customerName.toLowerCase().includes(lowerSearch)) ||
+        (r.branch && r.branch.toLowerCase().includes(lowerSearch))
       );
     }
 
-    // Date filtering (unchanged)
+    // Date filtering
     const fromInput = parseInputDate(startDate);
     const toInput = parseInputDate(endDate);
 
@@ -107,6 +108,7 @@ const TelebirrOutgoingPage = () => {
       No: r.no,
       Date: r.date,
       "Sender Account Number": r.senderAccountNumber,
+      Branch: r.branch?.trim() || "",
       Amount: r.amount,
       Phone: r.phone,
       "Customer Name": r.customerName?.trim() || "",
@@ -121,6 +123,7 @@ const TelebirrOutgoingPage = () => {
       { wch: 6 },   // No
       { wch: 22 },  // Date
       { wch: 20 },  // Sender Account
+      { wch: 15 },  // Branch
       { wch: 12 },  // Amount
       { wch: 16 },  // Phone
       { wch: 30 },  // Customer Name
@@ -135,9 +138,10 @@ const TelebirrOutgoingPage = () => {
     XLSX.writeFile(workbook, "telebirr_outgoing.xlsx");
   };
 
-  // PDF export - Customer Name NOT included to fit A4 landscape comfortably
+  // PDF export - excludes Branch and Customer Name to fit comfortably on A4 landscape
   const handleExportPdf = () => {
     const doc = new jsPDF("l", "pt", "a4");
+
     const tableColumn = [
       "No",
       "Date",
@@ -211,7 +215,7 @@ const TelebirrOutgoingPage = () => {
         </div>
         <div className="flex-1 min-w-[180px]">
           <label className="block text-xs font-medium mb-1">
-            Search (phone, account, tx id, event, name…)
+            Search (phone, account, tx id, event, name, branch…)
           </label>
           <input
             className="w-full border rounded px-2 py-1 text-sm"
@@ -252,13 +256,14 @@ const TelebirrOutgoingPage = () => {
       )}
 
       {!loading && !error && (
-        <div className="overflow-auto border rounded max-h-96">
+        <div className="overflow-auto border rounded h-screen">
           <table className="min-w-full text-sm divide-y divide-gray-200">
             <thead className="bg-gray-100 sticky top-0">
               <tr>
                 <th className="px-3 py-2 border text-left">No</th>
                 <th className="px-3 py-2 border text-left">Date</th>
                 <th className="px-3 py-2 border text-left">Sender Account Number</th>
+                <th className="px-3 py-2 border text-left">Branch</th>
                 <th className="px-3 py-2 border text-right">Amount</th>
                 <th className="px-3 py-2 border text-left">Phone</th>
                 <th className="px-3 py-2 border text-left">Customer Name</th>
@@ -274,6 +279,7 @@ const TelebirrOutgoingPage = () => {
                   <td className="px-3 py-2 border text-center">{r.no}</td>
                   <td className="px-3 py-2 border">{r.date}</td>
                   <td className="px-3 py-2 border">{r.senderAccountNumber}</td>
+                  <td className="px-3 py-2 border">{r.branch?.trim() || "-"}</td>
                   <td className="px-3 py-2 border text-right">{r.amount}</td>
                   <td className="px-3 py-2 border">{r.phone}</td>
                   <td className="px-3 py-2 border">{r.customerName?.trim() || "-"}</td>
@@ -285,7 +291,7 @@ const TelebirrOutgoingPage = () => {
               ))}
               {filteredRows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={11} className="px-3 py-8 text-center text-gray-500">
                     No records match your filters
                   </td>
                 </tr>

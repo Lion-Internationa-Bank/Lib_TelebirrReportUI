@@ -5,6 +5,7 @@ export interface TelebirrTx {
   amount: number;
   phone: string;
   telebirrTransactionId: string;
+  branch: string;
   customerName?: string;   
   eventNumber: string;
   transferStatus: string;
