@@ -140,7 +140,7 @@ const TelebirrMerchantPage = () => {
       startY: 60,
       styles: { fontSize: 8 },
       headStyles: {
-        fillColor: [31, 56, 100],
+        fillColor: [4, 7, 7],
         textColor: [255, 255, 255],
         fontStyle: "bold",
         fontSize: 9,
@@ -149,32 +149,38 @@ const TelebirrMerchantPage = () => {
     });
 
     doc.setFontSize(14);
-    doc.text("Telebirr Merchant Report", 40, 40);
+    doc.setTextColor(4, 7, 7);
+    doc.text("Anbesa Bank - Telebirr Merchant Report", 40, 40);
+    doc.setFontSize(10);
+    doc.setTextColor(240, 205, 110);
+    doc.text("  LET'S GO FOR IT", 40, 55);
     doc.save("telebirr_merchant.pdf");
   };
 
   return (
     <div className="bg-white rounded shadow p-4">
-      <h2 className="text-lg font-semibold mb-4">
+      <h2 className="text-lg font-semibold mb-4" style={{ color: '#040707' }}>
         Telebirr Merchant Report Details
       </h2>
 
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-4 mb-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Start date</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: '#040707' }}>Start date</label>
           <input
             type="date"
             className="border rounded px-2 py-1 text-sm"
+            style={{ borderColor: '#f0cd6e' }}
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">End date</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: '#040707' }}>End date</label>
           <input
             type="date"
             className="border rounded px-2 py-1 text-sm"
+            style={{ borderColor: '#f0cd6e' }}
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
@@ -183,17 +189,19 @@ const TelebirrMerchantPage = () => {
           <button
             onClick={fetchData}
             disabled={loading}
-            className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 text-sm"
+            className="px-4 py-1 text-white rounded hover:opacity-90 disabled:bg-gray-400 text-sm"
+            style={{ backgroundColor: '#040707' }}
           >
             {loading ? "Loading..." : "Fetch Data"}
           </button>
         </div>
         <div className="flex-1 min-w-[180px]">
-          <label className="block text-xs font-medium mb-1">
+          <label className="block text-xs font-medium mb-1" style={{ color: '#040707' }}>
             Search in current data
           </label>
           <input
             className="w-full border rounded px-2 py-1 text-sm"
+            style={{ borderColor: '#f0cd6e' }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
@@ -208,8 +216,9 @@ const TelebirrMerchantPage = () => {
             className={`px-3 py-1 text-sm text-white rounded ${
               loading || clientFilteredRows.length === 0
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-green-600 hover:bg-green-700'
+                : 'hover:opacity-90'
             }`}
+            style={!(loading || clientFilteredRows.length === 0) ? { backgroundColor: '#040707' } : {}}
           >
             Export Excel
           </button>
@@ -220,8 +229,9 @@ const TelebirrMerchantPage = () => {
             className={`px-3 py-1 text-sm text-white rounded ${
               loading || clientFilteredRows.length === 0
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700'
+                : 'hover:opacity-90'
             }`}
+            style={!(loading || clientFilteredRows.length === 0) ? { backgroundColor: '#040707' } : {}}
           >
             Export PDF
           </button>
@@ -230,7 +240,7 @@ const TelebirrMerchantPage = () => {
 
       {/* Loading / Error / Table */}
       {loading && (
-        <p className="text-sm text-blue-600 text-center py-8">
+        <p className="text-sm text-center py-8" style={{ color: '#f0cd6e' }}>
           Loading transactions from server...
         </p>
       )}
@@ -242,25 +252,25 @@ const TelebirrMerchantPage = () => {
       {!loading && !error && (
         <div className="overflow-auto border rounded h-screen">
           <table className="min-w-full text-sm divide-y divide-gray-200">
-            <thead className="bg-gray-100 sticky top-0">
+            <thead className="sticky top-0" style={{ backgroundColor: '#040707' }}>
               <tr>
-                <th className="px-3 py-2 border text-left">No</th>
-                <th className="px-3 py-2 border text-left">Date</th>
-                <th className="px-3 py-2 border text-left">Merchant ID</th>
-                <th className="px-3 py-2 border text-left">Merchant Name</th>
-                <th className="px-3 py-2 border text-left">Customer Name</th>
-                <th className="px-3 py-2 border text-left">Account Debited</th>
-                <th className="px-3 py-2 border text-left">Branch</th>
-                <th className="px-3 py-2 border text-right">Amount</th>
-                <th className="px-3 py-2 border text-left">Transaction Type</th>
-                <th className="px-3 py-2 border text-left">CBS Tx ID</th>
-                <th className="px-3 py-2 border text-left">Telebirr Tx ID</th>
-                <th className="px-3 py-2 border text-center">Response Code</th>
-                <th className="px-3 py-2 border text-left">Response Message</th>
-                <th className="px-3 py-2 border text-center">Status</th>
-                <th className="px-3 py-2 border text-center">Simulation</th>
-                <th className="px-3 py-2 border text-left">Approved By</th>
-                <th className="px-3 py-2 border text-left">Approved Date</th>
+                <th className="px-3 py-2 border text-left text-white">No</th>
+                <th className="px-3 py-2 border text-left text-white">Date</th>
+                <th className="px-3 py-2 border text-left text-white">Merchant ID</th>
+                <th className="px-3 py-2 border text-left text-white">Merchant Name</th>
+                <th className="px-3 py-2 border text-left text-white">Customer Name</th>
+                <th className="px-3 py-2 border text-left text-white">Account Debited</th>
+                <th className="px-3 py-2 border text-left text-white">Branch</th>
+                <th className="px-3 py-2 border text-right text-white">Amount</th>
+                <th className="px-3 py-2 border text-left text-white">Transaction Type</th>
+                <th className="px-3 py-2 border text-left text-white">CBS Tx ID</th>
+                <th className="px-3 py-2 border text-left text-white">Telebirr Tx ID</th>
+                <th className="px-3 py-2 border text-center text-white">Response Code</th>
+                <th className="px-3 py-2 border text-left text-white">Response Message</th>
+                <th className="px-3 py-2 border text-center text-white">Status</th>
+                <th className="px-3 py-2 border text-center text-white">Simulation</th>
+                <th className="px-3 py-2 border text-left text-white">Approved By</th>
+                <th className="px-3 py-2 border text-left text-white">Approved Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">

@@ -14,8 +14,6 @@ const Dashboard = ({ onLogout }: Props) => {
     setActiveReport("telebirr");
   };
 
-
-
   const handleOpenTelebirrMerchantReport = () => {
     setActiveReport("telebirr-merchant");
   };
@@ -25,29 +23,34 @@ const Dashboard = ({ onLogout }: Props) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100">
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#f5f5f5' }}>
       {/* Top bar with tabs */}
-      <div className="flex items-center gap-4 bg-gray-200 px-6 py-3 shadow flex-wrap">
+      <div className="flex items-center gap-4 px-6 py-3 shadow flex-wrap" style={{ backgroundColor: '#040707' }}>
+        <div className="flex items-center mr-4">
+          <h1 className="text-xl font-bold" style={{ color: '#f0cd6e' }}>anbesa bank</h1>
+          <span className="ml-2 text-xs" style={{ color: '#f0cd6e', opacity: 0.9 }}>  LET'S GO FOR IT</span>
+        </div>
+        
         <button
           onClick={handleOpenTelebirrReport}
           className={`px-6 py-2 rounded shadow font-medium transition-colors ${
             activeReport === "telebirr"
-              ? "bg-blue-900 text-white"
-              : "bg-white text-blue-900 hover:bg-blue-50"
+              ? "text-white"
+              : "bg-white hover:opacity-90"
           }`}
+          style={activeReport === "telebirr" ? { backgroundColor: '#f0cd6e', color: '#040707' } : { color: '#040707' }}
         >
-          DBS Telebirr Outgoing Report 
+          Telebirr Outgoing Report 
         </button>
-
-  
 
         <button
           onClick={handleOpenTelebirrMerchantReport}
           className={`px-6 py-2 rounded shadow font-medium transition-colors ${
             activeReport === "telebirr-merchant"
-              ? "bg-blue-900 text-white"
-              : "bg-white text-blue-900 hover:bg-blue-50"
+              ? "text-white"
+              : "bg-white hover:opacity-90"
           }`}
+          style={activeReport === "telebirr-merchant" ? { backgroundColor: '#f0cd6e', color: '#040707' } : { color: '#040707' }}
         >
           Telebirr Merchant Report
         </button>
@@ -56,15 +59,17 @@ const Dashboard = ({ onLogout }: Props) => {
           onClick={handleOpenMpesaReport}
           className={`px-6 py-2 rounded shadow font-medium transition-colors ${
             activeReport === "mpesa"
-              ? "bg-blue-900 text-white"
-              : "bg-white text-blue-900 hover:bg-blue-50"
+              ? "text-white"
+              : "bg-white hover:opacity-90"
           }`}
+          style={activeReport === "mpesa" ? { backgroundColor: '#f0cd6e', color: '#040707' } : { color: '#040707' }}
         >
           MPESA Report
         </button>
 
         <button
-          className="ml-auto px-6 py-2 bg-red-600 text-white rounded shadow hover:bg-red-700 transition-colors"
+          className="ml-auto px-6 py-2 text-white rounded shadow hover:opacity-90 transition-colors"
+          style={{ backgroundColor: '#f0cd6e', color: '#040707' }}
           onClick={onLogout}
         >
           LOGOUT
@@ -86,8 +91,9 @@ const Dashboard = ({ onLogout }: Props) => {
         {!activeReport && (
           <div className="flex items-center justify-center h-full text-gray-500">
             <div className="text-center">
-              <p className="text-xl mb-2">Welcome to DBS Reports Dashboard</p>
-              <p className="text-sm">
+              <p className="text-xl mb-2" style={{ color: '#040707' }}>Welcome to Anbesa Bank Reports Dashboard</p>
+              <p className="text-sm" style={{ color: '#f0cd6e' }}>  LET'S GO FOR IT</p>
+              <p className="text-sm mt-4" style={{ color: '#040707' }}>
                 Click on any report above to load the data.
               </p>
             </div>
