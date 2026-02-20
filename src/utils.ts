@@ -1,26 +1,34 @@
 // utils.ts
-export const parseTelebirrDate = (
-  value: string | null | undefined
-): Date | null => {
-  if (!value) return null;
-
-  // Fix offset: +03 -> +03:00 (required for consistent JS Date parsing)
-  let cleaned = value.replace(" ", "T").replace("+03", "+03:00");
-  const d = new Date(cleaned);
-
-  if (isNaN(d.getTime())) return null;
-
-  // Normalize to UTC midnight (avoids local TZ bias for date-only filtering)
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
+export const parseTelebirrDate = (dateStr: string): Date | null => {
+  // Handle format: "2026-02-20 16:29:23+03"
+  const match = dateStr.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (match) {
+    return new Date(match[1] + 'T00:00:00Z');
+  }
+  return null;
 };
 
-export const parseInputDate = (
-  value: string | null | undefined
-): Date | null => {
-  if (!value) return null;
-  const d = new Date(value + "T00:00:00"); // Append time for full datetime
-  if (isNaN(d.getTime())) return null;
-  d.setUTCHours(0, 0, 0, 0); // UTC midnight (matches server normalization)
-  return d;
+export const parseInputDate = (dateStr: string): Date | null => {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+export const parseDateString = (dateStr: string): Date | null => {
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+export const formatDateForAPI = (dateStr: string): string => {
+  // Format: YYYY-MM-DD
+  return dateStr;
+};
+
+export const formatDateTimeForDisplay = (dateStr: string): string => {
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString();
+  } catch {
+    return dateStr;
+  }
 };

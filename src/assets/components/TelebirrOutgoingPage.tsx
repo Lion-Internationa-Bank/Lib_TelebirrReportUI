@@ -1,110 +1,84 @@
 import { useEffect, useMemo, useState } from "react";
-import { TelebirrTx } from "../../types";
-import { parseTelebirrDate, parseInputDate } from "../../utils";
+import { TelebirrTx, ApiResponse } from "../../types";
+import { formatDateForAPI } from "../../utils";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
-type ApiResponse = {
-  success: boolean;
-  message: string;
-  count: number;
-  data: TelebirrTx[];
-};
+const TELEBIRR_API_URL = import.meta.env.VITE_API_URL_TELEBIRR;
 
 const TelebirrOutgoingPage = () => {
   const [rows, setRows] = useState<TelebirrTx[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>("");
+  const [startDate, setStartDate] = useState<string>(() => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
+  const [endDate, setEndDate] = useState<string>(() => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
   const [search, setSearch] = useState<string>("");
+  const [clientFilteredRows, setClientFilteredRows] = useState<TelebirrTx[]>([]);
+
+  const fetchData = async () => {
+    if (!startDate || !endDate) {
+      setError("Please select both start and end dates");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    try {
+      const formattedStartDate = formatDateForAPI(startDate);
+      const formattedEndDate = formatDateForAPI(endDate);
+      const url = `${TELEBIRR_API_URL}?startDate=${formattedStartDate}&endDate=${formattedEndDate}`;
+      
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch data");
+      const json: ApiResponse<TelebirrTx> = await res.json();
+      if (json.success) {
+        setRows(json.data);
+        setClientFilteredRows(json.data);
+      } else {
+        setError(json.message || "Failed to load data");
+      }
+    } catch (e: any) {
+      setError(e.message || "Network error. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await fetch(API_URL);
-        if (!res.ok) throw new Error("Failed to fetch data");
-        const json: ApiResponse = await res.json();
-        if (json.success) {
-          setRows(json.data);
-        } else {
-          setError(json.message || "Failed to load data");
-        }
-      } catch (e: any) {
-        setError(e.message || "Network error. Please try again later.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchData();
   }, []);
 
-  const filteredRows = useMemo(() => {
-    let result = rows;
-
-    // Text search - includes customerName and branch
-    if (search.trim()) {
-      const lowerSearch = search.toLowerCase().trim();
-      result = result.filter((r) =>
-        r.phone?.includes(lowerSearch) ||
-        r.amount?.toString().includes(lowerSearch) ||
-        r.senderAccountNumber?.toLowerCase().includes(lowerSearch) ||
-        r.telebirrTransactionId?.toLowerCase().includes(lowerSearch) ||
-        r.eventNumber?.toLowerCase().includes(lowerSearch) ||
-        (r.customerName && r.customerName.toLowerCase().includes(lowerSearch)) ||
-        (r.branch && r.branch.toLowerCase().includes(lowerSearch))
-      );
+  // Client-side filtering based on search
+  useEffect(() => {
+    if (!search.trim()) {
+      setClientFilteredRows(rows);
+      return;
     }
 
-    // Date filtering
-    const fromInput = parseInputDate(startDate);
-    const toInput = parseInputDate(endDate);
-
-    const toUtcStart = (d: Date) =>
-      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-
-    const today = new Date();
-    const todayUtc = toUtcStart(today);
-
-    let fromUtc: number | null = null;
-    let toUtc: number | null = null;
-
-    if (fromInput && toInput) {
-      fromUtc = toUtcStart(fromInput);
-      toUtc = toUtcStart(toInput);
-    } else if (fromInput) {
-      fromUtc = toUtcStart(fromInput);
-      toUtc = todayUtc;
-    } else if (toInput) {
-      fromUtc = null;
-      toUtc = toUtcStart(toInput);
-    }
-
-    if (fromUtc !== null || toUtc !== null) {
-      result = result.filter((r) => {
-        const d = parseTelebirrDate(r.date);
-        if (!d) return false;
-
-        const txUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-
-        if (fromUtc !== null && txUtc < fromUtc) return false;
-        if (toUtc !== null && txUtc > toUtc) return false;
-
-        return true;
-      });
-    }
-
-    return result;
-  }, [rows, startDate, endDate, search]);
+    const lowerSearch = search.toLowerCase().trim();
+    const filtered = rows.filter((r) =>
+      r.phone?.toLowerCase().includes(lowerSearch) ||
+      r.amount?.toString().includes(lowerSearch) ||
+      r.senderAccountNumber?.toLowerCase().includes(lowerSearch) ||
+      r.telebirrTransactionId?.toLowerCase().includes(lowerSearch) ||
+      r.eventNumber?.toLowerCase().includes(lowerSearch) ||
+      (r.customerName && r.customerName.toLowerCase().includes(lowerSearch)) ||
+      (r.branch && r.branch.toLowerCase().includes(lowerSearch)) ||
+      r.transferStatus?.toLowerCase().includes(lowerSearch) ||
+      r.telebirrStatus?.toLowerCase().includes(lowerSearch)
+    );
+    setClientFilteredRows(filtered);
+  }, [search, rows]);
 
   const handleExportExcel = () => {
-    const exportData = filteredRows.map((r) => ({
+    const exportData = clientFilteredRows.map((r) => ({
       No: r.no,
       Date: r.date,
       "Sender Account Number": r.senderAccountNumber,
@@ -134,8 +108,8 @@ const TelebirrOutgoingPage = () => {
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Telebirr");
-    XLSX.writeFile(workbook, "telebirr_outgoing.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Telebirr Old");
+    XLSX.writeFile(workbook, "telebirr_old_outgoing.xlsx");
   };
 
   // PDF export - excludes Branch and Customer Name to fit comfortably on A4 landscape
@@ -154,7 +128,7 @@ const TelebirrOutgoingPage = () => {
       "Telebirr Status",
     ];
 
-    const tableRows = filteredRows.map((r) => [
+    const tableRows = clientFilteredRows.map((r) => [
       r.no,
       r.date,
       r.senderAccountNumber,
@@ -181,14 +155,14 @@ const TelebirrOutgoingPage = () => {
     });
 
     doc.setFontSize(14);
-    doc.text("DBS Telebirr Outgoing Report", 40, 40);
-    doc.save("telebirr_outgoing.pdf");
+    doc.text("DBS Telebirr Outgoing Report (Old)", 40, 40);
+    doc.save("telebirr_old_outgoing.pdf");
   };
 
   return (
     <div className="bg-white rounded shadow p-4">
       <h2 className="text-lg font-semibold mb-4">
-        Outgoing Telebirr Report Details
+        Outgoing Telebirr Report (Old) - Details
       </h2>
 
       {/* Filters */}
@@ -200,7 +174,6 @@ const TelebirrOutgoingPage = () => {
             className="border rounded px-2 py-1 text-sm"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            disabled={loading}
           />
         </div>
         <div>
@@ -210,8 +183,16 @@ const TelebirrOutgoingPage = () => {
             className="border rounded px-2 py-1 text-sm"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            disabled={loading}
           />
+        </div>
+        <div>
+          <button
+            onClick={fetchData}
+            disabled={loading}
+            className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 text-sm"
+          >
+            {loading ? "Loading..." : "Fetch Data"}
+          </button>
         </div>
         <div className="flex-1 min-w-[180px]">
           <label className="block text-xs font-medium mb-1">
@@ -226,18 +207,27 @@ const TelebirrOutgoingPage = () => {
           />
         </div>
 
-        <div className="flex gap-2">
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button
             onClick={handleExportExcel}
-            disabled={loading || filteredRows.length === 0}
-            className="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-400"
+            disabled={loading || clientFilteredRows.length === 0}
+            className={`px-3 py-1 text-sm text-white rounded ${
+              loading || clientFilteredRows.length === 0
+                ? 'bg-gray-400 cursor-not-allowed'
+                : 'bg-green-600 hover:bg-green-700'
+            }`}
           >
             Export Excel
           </button>
+
           <button
             onClick={handleExportPdf}
-            disabled={loading || filteredRows.length === 0}
-            className="px-3 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 disabled:bg-gray-400"
+            disabled={loading || clientFilteredRows.length === 0}
+            className={`px-3 py-1 text-sm text-white rounded ${
+              loading || clientFilteredRows.length === 0
+                ? 'bg-gray-400 cursor-not-allowed'
+                : 'bg-red-600 hover:bg-red-700'
+            }`}
           >
             Export PDF
           </button>
@@ -274,7 +264,7 @@ const TelebirrOutgoingPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {filteredRows.map((r) => (
+              {clientFilteredRows.map((r) => (
                 <tr key={r.no} className="odd:bg-white even:bg-gray-50">
                   <td className="px-3 py-2 border text-center">{r.no}</td>
                   <td className="px-3 py-2 border">{r.date}</td>
@@ -289,7 +279,7 @@ const TelebirrOutgoingPage = () => {
                   <td className="px-3 py-2 border text-center">{r.telebirrStatus}</td>
                 </tr>
               ))}
-              {filteredRows.length === 0 && (
+              {clientFilteredRows.length === 0 && (
                 <tr>
                   <td colSpan={11} className="px-3 py-8 text-center text-gray-500">
                     No records match your filters
