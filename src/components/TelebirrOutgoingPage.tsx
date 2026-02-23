@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { TelebirrTx, ApiResponse } from "../../types";
-import { formatDateForAPI } from "../../utils";
+import { TelebirrTx, ApiResponse } from "../types";
+import { formatDateForAPI } from "../utils";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
